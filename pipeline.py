@@ -281,17 +281,23 @@ def build_result(long_df: pd.DataFrame, questions: pd.DataFrame) -> pd.DataFrame
     )
 
     keep = [
-        "QuestionID", "QuestionKey_q", "Language",
+        "QuestionID", "QuestionKey_q", "Language_q",
         "CategoryLang", "CategoryCode", "AffectsScore",
         "CategoryScore", "CategoryWeight", "QuestionScore", "QuestionCategoryWeight",
-        "QuestionLang",
+        "QuestionLang", "Question",
         "Value", "Comments", "DataPeriod", "DataPeriodId", "FileName",
-        "AdminLevelName", "Province", "Institution", "LabName", "LabCategory",
-        "AdminLevel", "RowNo",
+        "country", "AdminLevelName", "Province", "Institution", "LabName", "LabCategory",
+        "AdminLevel", "Table", "RowNo",
     ]
     keep = [c for c in keep if c in merged.columns]
     result = merged[keep].copy()
-    result.rename(columns={"QuestionKey_q": "QuestionKey"}, inplace=True)
+    result.rename(columns={
+        "QuestionKey_q": "QuestionKey",
+        "Language_q": "FileLanguage",
+        "CategoryLang": "CategoryLanguage",
+        "QuestionLang": "QuestionLanguage",
+        "country": "Country",
+    }, inplace=True)
 
     # Strip whitespace from string columns
     for col in result.select_dtypes("object").columns:
