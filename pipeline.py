@@ -35,6 +35,14 @@ def _env(key: str, default: str = "") -> str:
     return os.getenv(key, default).strip()
 
 
+def _cfg(key: str, config: dict, default: str = "") -> str:
+    """Return value from checklist config dict first, then fall back to env var."""
+    val = config.get(key.lower(), config.get(key, ""))
+    if val:
+        return str(val).strip()
+    return _env(key, default)
+
+
 def _bool_env(key: str, default: bool = False) -> bool:
     return _env(key, str(default)).lower() in ("1", "true", "yes")
 
@@ -357,30 +365,40 @@ VARIANTS: list[tuple[str, str, str]] = [
 ]
 
 
-def run_pipeline() -> None:
+def run_pipeline(config: dict | None = None) -> None:
     """
     Full ETL run.  Called by the scheduler or directly via __main__.
+
+    Parameters
+    ----------
+    config : dict, optional
+        Per-checklist settings loaded from checklists.json.  Each key
+        (lower-case) overrides the matching environment variable so that
+        shared credentials stay in .env while checklist-specific paths
+        live in the JSON file.  Falls back to env vars for any missing key.
     """
+    cfg = config or {}
     logger.info("━━━ Pipeline started at %s ━━━", datetime.now().isoformat())
 
-    checklist_name = _env("CHECKLIST_NAME", "Laboratory_WES_checklist")
-    metrics_file = Path(_env("METRICS_FILE", "process/QuestionMetrics_LaboratoryESSM.xlsx"))
-    country_map_path = Path(_env("COUNTRY_MAP", "process/CountryMap.csv"))
-    province_map_path = Path(_env("PROVINCE_MAP", "process/ProvinceMap.csv"))
-    temp_folder = Path(_env("TEMP_FOLDER", "./tmp"))
+    checklist_name = _cfg("CHECKLIST_NAME", cfg, "Laboratory_WES_checklist")
+    metrics_file   = Path(_cfg("METRICS_FILE",  cfg, "process/QuestionMetrics_LaboratoryESSM.xlsx"))
+    country_map_path  = Path(_cfg("COUNTRY_MAP",  cfg, "process/CountryMap.csv"))
+    province_map_path = Path(_cfg("PROVINCE_MAP", cfg, "process/ProvinceMap.csv"))
+    temp_folder = Path(_cfg("TEMP_FOLDER", cfg, "./tmp"))
     temp_folder.mkdir(parents=True, exist_ok=True)
 
-    s3_enabled = _bool_env("S3_ENABLED", False)
-    s3_bucket = _env("S3_BUCKET")
-    s3_folder = _env("S3_FOLDER").rstrip("/") + "/"
-    s3_subfolder = _env("S3_SUBFOLDER")
-    aws_profile = _env("AWS_PROFILE")
+    s3_enabled  = _bool_env("S3_ENABLED", False)
+    s3_bucket   = _env("S3_BUCKET")
+    s3_folder   = _env("S3_FOLDER").rstrip("/") + "/"
+    s3_subfolder = _cfg("S3_SUBFOLDER", cfg)
+    aws_profile  = _env("AWS_PROFILE")
 
+    logger.info("── Checklist: %s ──", checklist_name)
     cache_path = temp_folder / f"ODK.{checklist_name}.csv"
 
     # ── 1. Download ODK data ──────────────────────────────────────────────────
     df_raw, is_cache = download_odk(
-        url=_env("ODK_URL"),
+        url=_cfg("ODK_URL", cfg, _env("ODK_URL")),
         username=_env("ODK_USERNAME"),
         password=_env("ODK_PASSWORD"),
         cache_path=cache_path,

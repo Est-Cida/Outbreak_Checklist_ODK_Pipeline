@@ -1,0 +1,34 @@
+[
+  {
+    "_comment": "Each object below configures one checklist. Copy this file to checklists.json and fill in your values.",
+
+    "checklist_name": "Laboratory_WES_checklist",
+
+    "odk_url": "https://ona.io/api/v1/data/YOUR_FORM_ID.csv",
+
+    "metrics_file": "process/QuestionMetrics_WES.xlsx",
+
+    "country_map": "process/CountryMap.csv",
+
+    "province_map": "process/ProvinceMap.csv",
+
+    "temp_folder": "tmp",
+
+    "s3_subfolder": "wes/"
+  },
+  {
+    "checklist_name": "Laboratory_ESSM_checklist",
+
+    "odk_url": "https://ona.io/api/v1/data/YOUR_OTHER_FORM_ID.csv",
+
+    "metrics_file": "process/QuestionMetrics_ESSM.xlsx",
+
+    "country_map": "process/CountryMap.csv",
+
+    "province_map": "process/ProvinceMap.csv",
+
+    "temp_folder": "tmp",
+
+    "s3_subfolder": "essm/"
+  }
+]
